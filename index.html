@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Campaign Flow Builder · MKT3252</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --nav:    #1E1B4B; --nav-2:#2D2A6E;
+  --indigo: #4F46E5; --indigo-lt:#EEF2FF; --indigo-md:#C7D2FE;
+  --bg:     #F5F6FF; --white:#FFFFFF;
+  --border: #E0E7FF; --border-lt:#EEF2FF;
+  --ink:    #1E1B4B; --ink-2:#3730A3; --ink-3:#64748B; --ink-4:#94A3B8;
+  /* Stage colors */
+  --aw-c:#BE185D; --aw-lt:#FCE7F3; --aw-md:#F9A8D4;
+  --co-c:#B45309; --co-lt:#FFFBEB; --co-md:#FDE68A;
+  --cv-c:#15803D; --cv-lt:#F0FDF4; --cv-md:#86EFAC;
+  --re-c:#1D4ED8; --re-lt:#EFF6FF; --re-md:#BFDBFE;
+  /* Feedback */
+  --strong-c:#15803D; --strong-bg:#F0FDF4; --strong-bdr:#86EFAC;
+  --dev-c:   #B45309; --dev-bg:#FFFBEB;    --dev-bdr:#FDE68A;
+  --weak-c:  #DC2626; --weak-bg:#FEF2F2;   --weak-bdr:#FECACA;
+  --r:12px; --r-sm:8px;
+  --sh: 0 1px 3px rgba(0,0,0,.07),0 4px 14px rgba(0,0,0,.06);
+  --sh-lg: 0 4px 8px rgba(0,0,0,.06),0 16px 44px rgba(0,0,0,.10);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:14px;line-height:1.6}
+
+/* ── NAV ── */
+.nav{background:var(--nav);height:52px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:300;box-shadow:0 2px 8px rgba(30,27,75,.4)}
+.nav-uni{font-size:13px;font-weight:800;color:#fff;letter-spacing:.02em}
+.nav-r{display:flex;align-items:center;gap:8px}
+.nav-course{font-size:11px;color:rgba(255,255,255,.45)}
+.nav-tag{font-size:11px;font-weight:700;background:rgba(255,255,255,.1);color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.18);padding:3px 10px;border-radius:20px}
+
+/* ── HERO ── */
+.hero{background:var(--white);border-bottom:1px solid var(--border);padding:22px 24px}
+.hero-inner{max-width:1040px;margin:0 auto}
+.act-badge{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--indigo);margin-bottom:7px}
+.act-badge::before{content:'';width:18px;height:2px;background:var(--indigo);border-radius:1px}
+.hero-title{font-size:clamp(20px,3.5vw,26px);font-weight:900;color:var(--ink);margin-bottom:5px;line-height:1.15}
+.hero-desc{font-size:13px;color:var(--ink-3);max-width:580px;line-height:1.65}
+.hero-scenario{
+  margin-top:13px;padding:11px 15px;background:var(--indigo-lt);border-left:3px solid var(--indigo);border-radius:0 var(--r-sm) var(--r-sm) 0;
+  font-size:12px;color:var(--ink-3);line-height:1.65;max-width:620px;
+}
+.hero-scenario strong{color:var(--ink)}
+.hero-tasks{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.ht-pill{font-size:11px;font-weight:600;padding:3px 11px;border-radius:20px;background:var(--indigo-lt);color:var(--indigo);border:1px solid var(--indigo-md)}
+
+/* ── PAGE ── */
+.page{max-width:1040px;margin:0 auto;padding:20px 18px 60px}
+
+/* ── STAGE FLOW ── */
+.stage-flow{
+  background:var(--white);border-radius:var(--r);border:1.5px solid var(--border);
+  box-shadow:var(--sh);padding:16px 20px;margin-bottom:20px;
+  display:flex;align-items:center;gap:0;overflow-x:auto;
+}
+.sf-stage{
+  flex:1;min-width:90px;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:8px 6px;border-radius:var(--r-sm);transition:background .2s;
+}
+.sf-icon{font-size:20px;line-height:1}
+.sf-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+.sf-count{
+  font-size:18px;font-weight:900;width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+.sf-aw .sf-label{color:var(--aw-c)}.sf-aw .sf-count{background:var(--aw-lt);color:var(--aw-c)}
+.sf-co .sf-label{color:var(--co-c)}.sf-co .sf-count{background:var(--co-lt);color:var(--co-c)}
+.sf-cv .sf-label{color:var(--cv-c)}.sf-cv .sf-count{background:var(--cv-lt);color:var(--cv-c)}
+.sf-re .sf-label{color:var(--re-c)}.sf-re .sf-count{background:var(--re-lt);color:var(--re-c)}
+.sf-aw.sf-filled{background:var(--aw-lt)}
+.sf-co.sf-filled{background:var(--co-lt)}
+.sf-cv.sf-filled{background:var(--cv-lt)}
+.sf-re.sf-filled{background:var(--re-lt)}
+.sf-arrow{font-size:18px;color:var(--border);padding:0 6px;flex-shrink:0;font-weight:300}
+
+/* ── TACTIC CARDS GRID ── */
+.cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+@media(max-width:680px){.cards-grid{grid-template-columns:1fr}}
+
+.tactic-card{
+  background:var(--white);border-radius:var(--r);border:1.5px solid var(--border);
+  box-shadow:var(--sh);overflow:hidden;transition:border-color .2s,box-shadow .2s;
+}
+.tactic-card::before{content:'';display:block;height:5px;background:var(--border);transition:background .25s}
+
+/* Stage color transformations */
+.tc-aw{border-color:var(--aw-md)}.tc-aw::before{background:var(--aw-c)}
+.tc-co{border-color:var(--co-md)}.tc-co::before{background:var(--co-c)}
+.tc-cv{border-color:var(--cv-md)}.tc-cv::before{background:var(--cv-c)}
+.tc-re{border-color:var(--re-md)}.tc-re::before{background:var(--re-c)}
+
+.tc-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border-lt)}
+.tc-num{font-size:11px;font-weight:700;color:var(--ink-4);width:22px;flex-shrink:0}
+.tc-icon{font-size:20px;flex-shrink:0;line-height:1}
+.tc-name{font-size:13px;font-weight:800;color:var(--ink);flex:1;line-height:1.3}
+.tc-stage-pill{font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0;transition:all .2s;background:var(--border-lt);color:var(--ink-4)}
+.tc-aw .tc-stage-pill{background:var(--aw-lt);color:var(--aw-c)}
+.tc-co .tc-stage-pill{background:var(--co-lt);color:var(--co-c)}
+.tc-cv .tc-stage-pill{background:var(--cv-lt);color:var(--cv-c)}
+.tc-re .tc-stage-pill{background:var(--re-lt);color:var(--re-c)}
+
+.tc-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px}
+@media(max-width:400px){.tc-fields{grid-template-columns:1fr}}
+.tf-group{display:flex;flex-direction:column;gap:3px}
+.tf-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-4)}
+.tf-select{
+  width:100%;padding:7px 26px 7px 10px;border:1.5px solid var(--border);border-radius:var(--r-sm);
+  font-size:12px;color:var(--ink);background:var(--white);font-family:inherit;cursor:pointer;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath fill='%2394A3B8' d='M5 7L0 0h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;transition:border-color .18s;
+}
+.tf-select:focus{outline:none;border-color:var(--indigo)}
+.tf-select.sel-aw:focus,.tc-aw .tf-select.tf-stage:focus{border-color:var(--aw-c)}
+.tf-select.tf-stage.has-val{font-weight:700}
+.tc-aw .tf-select.tf-stage.has-val{color:var(--aw-c);border-color:var(--aw-md);background-color:var(--aw-lt)}
+.tc-co .tf-select.tf-stage.has-val{color:var(--co-c);border-color:var(--co-md);background-color:var(--co-lt)}
+.tc-cv .tf-select.tf-stage.has-val{color:var(--cv-c);border-color:var(--cv-md);background-color:var(--cv-lt)}
+.tc-re .tf-select.tf-stage.has-val{color:var(--re-c);border-color:var(--re-md);background-color:var(--re-lt)}
+
+/* ── ACTION BAR ── */
+.action-bar{background:var(--white);border-radius:var(--r);border:1.5px solid var(--border);box-shadow:var(--sh);padding:16px 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+.btn-check{flex:1;min-width:200px;padding:13px 24px;background:var(--nav);color:#fff;font-size:14px;font-weight:800;border:none;border-radius:var(--r-sm);cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-check:hover{background:var(--nav-2);box-shadow:0 4px 14px rgba(30,27,75,.3);transform:translateY(-1px)}
+.btn-reset{padding:13px 20px;background:var(--bg);color:var(--ink-3);border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-reset:hover{background:var(--border-lt)}
+.action-note{font-size:12px;color:var(--ink-4);line-height:1.55;flex:1;min-width:180px}
+
+/* ── RESULTS ── */
+.result-card{background:var(--white);border-radius:var(--r);border:2px solid;box-shadow:var(--sh-lg);overflow:hidden;display:none;animation:popUp .3s ease}
+.result-card.show{display:block}
+@keyframes popUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.result-card.rc-strong{border-color:var(--strong-bdr)}
+.result-card.rc-dev{border-color:var(--dev-bdr)}
+.result-card.rc-weak{border-color:var(--weak-bdr)}
+
+.rc-banner{display:flex;align-items:center;gap:18px;padding:20px 24px}
+.rc-strong .rc-banner{background:var(--strong-bg)}.rc-dev .rc-banner{background:var(--dev-bg)}.rc-weak .rc-banner{background:var(--weak-bg)}
+.rbc-icon{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.rc-strong .rbc-icon{background:#DCFCE7}.rc-dev .rbc-icon{background:#FEF3C7}.rc-weak .rbc-icon{background:#FEE2E2}
+.rbc-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px}
+.rc-strong .rbc-tag{color:var(--strong-c)}.rc-dev .rbc-tag{color:var(--dev-c)}.rc-weak .rbc-tag{color:var(--weak-c)}
+.rbc-verdict{font-size:20px;font-weight:900;color:var(--ink);line-height:1.15}
+
+/* Score strip */
+.rc-scorestrip{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1.5px solid var(--border-lt)}
+@media(max-width:500px){.rc-scorestrip{grid-template-columns:1fr 1fr}}
+.rss-cell{padding:12px 16px;border-right:1px solid var(--border-lt)}
+.rss-cell:last-child{border-right:none}
+.rss-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-4);margin-bottom:3px}
+.rss-val{font-size:20px;font-weight:900;color:var(--ink);line-height:1;margin-bottom:2px}
+.rss-note{font-size:11px;color:var(--ink-4)}
+
+/* Stage placement table */
+.fb-section{padding:16px 22px;border-bottom:1.5px solid var(--border-lt)}
+.fbs-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-4);margin-bottom:10px}
+.placement-table{width:100%;border-collapse:separate;border-spacing:0 4px}
+.pt-row td{padding:8px 12px;font-size:12px;vertical-align:middle}
+.pt-row td:first-child{border-radius:var(--r-sm) 0 0 var(--r-sm)}
+.pt-row td:last-child{border-radius:0 var(--r-sm) var(--r-sm) 0}
+.pt-row.pt-correct{background:var(--strong-bg)}
+.pt-row.pt-wrong{background:var(--weak-bg)}
+.pt-row.pt-missing{background:var(--dev-bg)}
+.pt-icon{width:24px;text-align:center;font-size:14px}
+.pt-name{font-weight:700;color:var(--ink)}
+.pt-selected{color:var(--ink-3)}
+.pt-expected{font-size:11px;color:var(--ink-4)}
+.pt-status{text-align:right;font-size:11px;font-weight:700;white-space:nowrap}
+.pt-row.pt-correct .pt-status{color:var(--strong-c)}
+.pt-row.pt-wrong .pt-status{color:var(--weak-c)}
+.pt-row.pt-missing .pt-status{color:var(--dev-c)}
+.pt-badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px}
+.badge-aw{background:var(--aw-lt);color:var(--aw-c)}
+.badge-co{background:var(--co-lt);color:var(--co-c)}
+.badge-cv{background:var(--cv-lt);color:var(--cv-c)}
+.badge-re{background:var(--re-lt);color:var(--re-c)}
+
+/* Dependency feedback */
+.dep-list{display:flex;flex-direction:column;gap:8px}
+.dep-item{display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border-radius:var(--r-sm);border:1.5px solid}
+.dep-correct{background:var(--strong-bg);border-color:var(--strong-bdr)}
+.dep-wrong{background:var(--weak-bg);border-color:var(--weak-bdr)}
+.dep-ok{background:var(--dev-bg);border-color:var(--dev-bdr)}
+.dep-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+.dep-text{font-size:12px;color:var(--ink-2);line-height:1.6}
+.dep-text strong{color:var(--ink)}
+
+/* Missing fields warning */
+.missing-warn{background:#FFF7ED;border:1.5px solid #FED7AA;border-radius:var(--r-sm);padding:10px 14px;margin-bottom:12px;font-size:12px;color:#92400E;line-height:1.65;display:none}
+.missing-warn.show{display:block}
+
+/* Summary */
+.plan-summary{background:var(--nav);border-radius:var(--r);padding:18px 22px;margin-top:0}
+.pls-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:rgba(255,255,255,.45);margin-bottom:8px}
+.pls-body{font-size:13px;color:rgba(255,255,255,.8);line-height:1.75}
+.pls-body strong{color:#fff}
+
+.rc-actions{padding:14px 22px;background:var(--bg);border-top:1.5px solid var(--border-lt);display:flex;gap:10px;flex-wrap:wrap}
+.btn-try-again{padding:11px 22px;background:var(--nav);color:#fff;font-size:13px;font-weight:800;border:none;border-radius:var(--r-sm);cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-try-again:hover{background:var(--nav-2)}
+.btn-start-over{padding:11px 18px;background:var(--white);color:var(--ink-3);border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-start-over:hover{background:var(--bg)}
+
+/* Completion badge */
+.completion-banner{background:linear-gradient(135deg,var(--cv-c),#047857);border-radius:var(--r);padding:16px 20px;margin-bottom:16px;display:none;animation:popUp .3s ease}
+.completion-banner.show{display:flex;align-items:center;gap:14px}
+.cb-star{font-size:32px;flex-shrink:0}
+.cb-text-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:rgba(255,255,255,.7);margin-bottom:3px}
+.cb-text-msg{font-size:16px;font-weight:800;color:#fff;line-height:1.3}
+</style>
+</head>
+<body>
+
+<nav class="nav" role="banner">
+  <span class="nav-uni">Nexford University</span>
+  <div class="nav-r">
+    <span class="nav-course">MKT3252 · Module 6</span>
+    <span class="nav-tag">Section 3</span>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="act-badge">Practice Activity</div>
+    <div class="hero-title">Campaign Flow Builder</div>
+    <div class="hero-desc">Build the execution section of a tactical marketing plan. Assign each tactic to a campaign stage, choose an owner, identify dependencies, and select a success measure — then check how well your execution flow holds together.</div>
+    <div class="hero-scenario"><strong>Scenario:</strong> A company is launching a new subscription meal-planning app. The objective is to increase trial sign-ups by 20% within three months. Build the campaign execution flow that will achieve this.</div>
+    <div class="hero-tasks">
+      <span class="ht-pill">1 · Assign stage</span>
+      <span class="ht-pill">2 · Assign owner</span>
+      <span class="ht-pill">3 · Set dependency</span>
+      <span class="ht-pill">4 · Choose success measure</span>
+      <span class="ht-pill">5 · Check plan</span>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- Stage flow indicator -->
+  <div class="stage-flow" aria-label="Campaign stage progress">
+    <div class="sf-stage sf-aw" id="sf-awareness">
+      <div class="sf-icon">👁️</div>
+      <div class="sf-label">Awareness</div>
+      <div class="sf-count" id="cnt-awareness">0</div>
+    </div>
+    <div class="sf-arrow" aria-hidden="true">›</div>
+    <div class="sf-stage sf-co" id="sf-consideration">
+      <div class="sf-icon">🤔</div>
+      <div class="sf-label">Consideration</div>
+      <div class="sf-count" id="cnt-consideration">0</div>
+    </div>
+    <div class="sf-arrow" aria-hidden="true">›</div>
+    <div class="sf-stage sf-cv" id="sf-conversion">
+      <div class="sf-icon">✅</div>
+      <div class="sf-label">Conversion</div>
+      <div class="sf-count" id="cnt-conversion">0</div>
+    </div>
+    <div class="sf-arrow" aria-hidden="true">›</div>
+    <div class="sf-stage sf-re" id="sf-retention">
+      <div class="sf-icon">🔁</div>
+      <div class="sf-label">Retention</div>
+      <div class="sf-count" id="cnt-retention">0</div>
+    </div>
+  </div>
+
+  <!-- Tactic cards -->
+  <div class="cards-grid" id="cards-grid" role="list" aria-label="Tactic cards"></div>
+
+  <!-- Action bar -->
+  <div class="action-bar">
+    <button class="btn-check" id="btn-check">Check Execution Plan →</button>
+    <button class="btn-reset" id="btn-reset">Reset</button>
+    <div class="action-note">Complete all four fields for each tactic before checking. Every tactic needs a stage, owner, dependency (or None), and success measure.</div>
+  </div>
+
+  <!-- Completion banner -->
+  <div class="completion-banner" id="completion-banner">
+    <div class="cb-star">🏆</div>
+    <div>
+      <div class="cb-text-label">Execution plan complete</div>
+      <div class="cb-text-msg">Every tactic is correctly staged, sequenced, and connected — your campaign flow is ready for review.</div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="result-card" id="result-card" aria-live="polite"></div>
+
+</div><!-- /page -->
+
+<script>
+// ─────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────
+const TACTICS = [
+  {id:1, icon:'📱', name:'Social media teaser campaign',
+   correctStage:'awareness',
+   goodOwners:['Marketing Manager','Content Specialist'],
+   criticalDep:null,
+   goodDeps:['none'],
+   goodMeasures:['Reach'],
+   stageExplain:'A social media teaser introduces the brand and builds initial curiosity — it belongs at the Awareness stage, before audiences have engaged with the product in any detail.'
+  },
+  {id:2, icon:'🌐', name:'Product landing page',
+   correctStage:'consideration',
+   goodOwners:['Web Specialist'],
+   criticalDep:null,
+   goodDeps:['none'],
+   goodMeasures:['Landing page visits'],
+   stageExplain:'The product landing page helps audiences evaluate the app — it belongs in Consideration, where people are researching and comparing before deciding to trial.'
+  },
+  {id:3, icon:'📝', name:'Educational blog post',
+   correctStage:'consideration',
+   goodOwners:['Content Specialist'],
+   criticalDep:null,
+   goodDeps:['none'],
+   goodMeasures:['Landing page visits'],
+   stageExplain:'An educational blog post helps audiences understand the value of meal planning — it belongs in Consideration, building the credibility and knowledge that supports a trial decision.'
+  },
+  {id:4, icon:'✉️', name:'Email sign-up form',
+   correctStage:'consideration',
+   goodOwners:['Web Specialist','CRM Specialist'],
+   criticalDep:null,
+   goodDeps:['none','Product landing page'],
+   goodMeasures:['Email sign-ups'],
+   stageExplain:'The email sign-up form captures interested visitors for future communication — it belongs in Consideration, after the landing page or blog post has generated interest.'
+  },
+  {id:5, icon:'💌', name:'Trial offer email',
+   correctStage:'conversion',
+   goodOwners:['CRM Specialist'],
+   criticalDep:'Email sign-up form',
+   goodDeps:['Email sign-up form'],
+   goodMeasures:['Email open rate','Trial sign-ups'],
+   stageExplain:'The trial offer email converts interested subscribers into trial users — it belongs at Conversion, and cannot run before the email sign-up form has been launched.'
+  },
+  {id:6, icon:'🔍', name:'Paid search campaign',
+   correctStage:'conversion',
+   goodOwners:['Paid Media Specialist'],
+   criticalDep:'Product landing page',
+   goodDeps:['Product landing page'],
+   goodMeasures:['Trial sign-ups','Landing page visits'],
+   stageExplain:'Paid search captures high-intent audiences actively searching for meal-planning apps — it belongs at Conversion, but it cannot run without a live landing page to direct traffic to.'
+  },
+  {id:7, icon:'📧', name:'App onboarding email',
+   correctStage:'retention',
+   goodOwners:['CRM Specialist'],
+   criticalDep:'Trial offer email',
+   goodDeps:['Trial offer email','Paid search campaign'],
+   goodMeasures:['Email open rate','Repeat app usage'],
+   stageExplain:'The onboarding email welcomes new trial users and helps them get started — it belongs at Retention, and can only be sent after a trial sign-up has occurred.'
+  },
+  {id:8, icon:'📊', name:'Customer feedback survey',
+   correctStage:'retention',
+   goodOwners:['Data Analyst','CRM Specialist'],
+   criticalDep:'App onboarding email',
+   goodDeps:['App onboarding email','Trial offer email'],
+   goodMeasures:['Survey completion rate'],
+   stageExplain:'The customer feedback survey gathers insights from users who have experienced the app — it belongs at Retention, and requires customers to have gone through onboarding first.'
+  }
+];
+
+const OWNERS = ['Marketing Manager','Content Specialist','Paid Media Specialist','Web Specialist','CRM Specialist','Data Analyst'];
+const STAGES = [{val:'awareness',label:'Awareness'},{val:'consideration',label:'Consideration'},{val:'conversion',label:'Conversion'},{val:'retention',label:'Retention'}];
+const MEASURES = ['Reach','Landing page visits','Email sign-ups','Trial sign-ups','Email open rate','Survey completion rate','Repeat app usage'];
+const STAGE_CLASS = {awareness:'tc-aw',consideration:'tc-co',conversion:'tc-cv',retention:'tc-re'};
+const STAGE_BADGE_CLASS = {awareness:'badge-aw',consideration:'badge-co',conversion:'badge-cv',retention:'badge-re'};
+
+// ─────────────────────────────────────────
+// BUILD CARDS
+// ─────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  buildCards();
+  document.getElementById('btn-check').addEventListener('click', checkPlan);
+  document.getElementById('btn-reset').addEventListener('click', resetAll);
+  updateStageFlow();
+});
+
+function buildCards() {
+  const grid = document.getElementById('cards-grid');
+  TACTICS.forEach(t => {
+    const depOptions = [
+      `<option value="none">None — no dependency</option>`,
+      ...TACTICS.filter(x=>x.id!==t.id).map(x=>`<option value="${x.name}">${x.name}</option>`)
+    ].join('');
+
+    const card = document.createElement('div');
+    card.className = 'tactic-card';
+    card.id = 'tc-'+t.id;
+    card.setAttribute('role','listitem');
+    card.innerHTML = `
+      <div class="tc-head">
+        <div class="tc-num">${String(t.id).padStart(2,'0')}</div>
+        <div class="tc-icon">${t.icon}</div>
+        <div class="tc-name">${t.name}</div>
+        <div class="tc-stage-pill" id="tsp-${t.id}">No stage</div>
+      </div>
+      <div class="tc-fields">
+        <div class="tf-group">
+          <label class="tf-label" for="stg-${t.id}">Campaign stage</label>
+          <select class="tf-select tf-stage" id="stg-${t.id}" aria-label="Stage for ${t.name}">
+            <option value="">Select stage…</option>
+            ${STAGES.map(s=>`<option value="${s.val}">${s.label}</option>`).join('')}
+          </select>
+        </div>
+        <div class="tf-group">
+          <label class="tf-label" for="own-${t.id}">Owner</label>
+          <select class="tf-select" id="own-${t.id}" aria-label="Owner for ${t.name}">
+            <option value="">Select owner…</option>
+            ${OWNERS.map(o=>`<option value="${o}">${o}</option>`).join('')}
+          </select>
+        </div>
+        <div class="tf-group">
+          <label class="tf-label" for="dep-${t.id}">Depends on</label>
+          <select class="tf-select" id="dep-${t.id}" aria-label="Dependency for ${t.name}">
+            ${depOptions}
+          </select>
+        </div>
+        <div class="tf-group">
+          <label class="tf-label" for="mes-${t.id}">Success measure</label>
+          <select class="tf-select" id="mes-${t.id}" aria-label="Success measure for ${t.name}">
+            <option value="">Select measure…</option>
+            ${MEASURES.map(m=>`<option value="${m}">${m}</option>`).join('')}
+          </select>
+        </div>
+      </div>`;
+
+    // Stage dropdown change
+    card.querySelector('#stg-'+t.id).addEventListener('change', function() {
+      onStageChange(t.id, this.value);
+    });
+    // Any field change updates stage flow
+    card.querySelectorAll('select').forEach(sel => {
+      sel.addEventListener('change', () => updateStageFlow());
+    });
+    grid.appendChild(card);
+  });
+}
+
+function onStageChange(id, val) {
+  const card = document.getElementById('tc-'+id);
+  const pill = document.getElementById('tsp-'+id);
+  const stageSelect = document.getElementById('stg-'+id);
+
+  // Remove all stage classes
+  ['tc-aw','tc-co','tc-cv','tc-re'].forEach(c=>card.classList.remove(c));
+  if(val) {
+    card.classList.add(STAGE_CLASS[val]);
+    stageSelect.classList.add('has-val');
+    const labels = {awareness:'Awareness',consideration:'Consideration',conversion:'Conversion',retention:'Retention'};
+    pill.textContent = labels[val];
+    pill.className = 'tc-stage-pill '+(STAGE_BADGE_CLASS[val]||'');
+  } else {
+    stageSelect.classList.remove('has-val');
+    pill.textContent = 'No stage';
+    pill.className = 'tc-stage-pill';
+  }
+  updateStageFlow();
+}
+
+function updateStageFlow() {
+  const counts = {awareness:0,consideration:0,conversion:0,retention:0};
+  TACTICS.forEach(t => {
+    const v = document.getElementById('stg-'+t.id)?.value;
+    if(v && counts[v]!==undefined) counts[v]++;
+  });
+  ['awareness','consideration','conversion','retention'].forEach(s => {
+    document.getElementById('cnt-'+s).textContent = counts[s];
+    const sfEl = document.getElementById('sf-'+s);
+    sfEl.classList.toggle('sf-filled', counts[s]>0);
+  });
+}
+
+// ─────────────────────────────────────────
+// CHECK PLAN
+// ─────────────────────────────────────────
+function checkPlan() {
+  let stageScore = 0;
+  let depScore = 0;
+  const missingFields = [];
+  const stageRows = [];
+  const depFeedback = [];
+
+  TACTICS.forEach(t => {
+    const stage = document.getElementById('stg-'+t.id).value;
+    const owner = document.getElementById('own-'+t.id).value;
+    const dep   = document.getElementById('dep-'+t.id).value || 'none';
+    const mes   = document.getElementById('mes-'+t.id).value;
+
+    // Missing check
+    if(!stage) missingFields.push(t.name+' — stage not selected');
+    if(!owner) missingFields.push(t.name+' — owner not assigned');
+    if(!mes)   missingFields.push(t.name+' — no success measure');
+
+    // Stage placement
+    const stageLabels = {awareness:'Awareness',consideration:'Consideration',conversion:'Conversion',retention:'Retention'};
+    let ptClass='pt-missing', ptStatus='Not set';
+    if(stage) {
+      if(stage===t.correctStage){stageScore++;ptClass='pt-correct';ptStatus='Correct ✓';}
+      else{ptClass='pt-wrong';ptStatus='Incorrect';}
+    }
+    const bdg = stage ? `<span class="pt-badge ${STAGE_BADGE_CLASS[stage]||''}">${stageLabels[stage]||stage}</span>` : '<span style="color:var(--ink-4)">Not set</span>';
+    const expBdg = `<span class="pt-badge ${STAGE_BADGE_CLASS[t.correctStage]}">${stageLabels[t.correctStage]}</span>`;
+    stageRows.push(`<tr class="pt-row ${ptClass}"><td class="pt-icon">${t.icon}</td><td class="pt-name">${t.name}</td><td class="pt-selected">${bdg}</td><td class="pt-expected">Expected: ${expBdg}</td><td class="pt-status">${ptStatus}</td></tr>`);
+
+    // Dependency check (only for tactics with critical deps)
+    if(t.criticalDep) {
+      const depSelected = dep !== 'none' ? dep : null;
+      const isCorrect   = t.goodDeps.includes(dep);
+      const isMissing   = dep === 'none';
+      if(isCorrect) {
+        depScore++;
+        depFeedback.push({cls:'dep-correct',icon:'✓',text:`<strong>${t.name}</strong> — Dependency correctly identified: <em>${dep}</em>. ${t.name} cannot run until ${t.criticalDep} is active.`});
+      } else if(isMissing) {
+        depFeedback.push({cls:'dep-wrong',icon:'✕',text:`<strong>${t.name}</strong> — Missing dependency. ${t.name} depends on <em>${t.criticalDep}</em> being active first. Without this sequencing, the tactic may fail or reach the wrong audience.`});
+      } else {
+        depFeedback.push({cls:'dep-ok',icon:'~',text:`<strong>${t.name}</strong> — A dependency was set (<em>${dep}</em>), but the most important dependency here is <em>${t.criticalDep}</em>. ${t.stageExplain}`});
+      }
+    }
+  });
+
+  const totalScore = stageScore + depScore;
+  const maxScore   = TACTICS.length + TACTICS.filter(t=>t.criticalDep).length; // 8 + 4 = 12
+  const level      = totalScore >= 10 ? 'strong' : totalScore >= 6 ? 'dev' : 'weak';
+  const verdict    = totalScore >= 10 ? 'Strong execution flow — well-sequenced and connected' : totalScore >= 6 ? 'Developing — some sequencing gaps to address' : 'Significant sequencing issues — review the campaign logic';
+  const icon       = totalScore >= 10 ? '✅' : totalScore >= 6 ? '⚠️' : '🔄';
+  const overline   = totalScore >= 10 ? 'Execution Plan — Strong' : totalScore >= 6 ? 'Execution Plan — Developing' : 'Execution Plan — Needs Revision';
+  const levelLabel = totalScore >= 10 ? 'Strong' : totalScore >= 6 ? 'Developing' : 'Needs revision';
+
+  const missingHtml = missingFields.length > 0 ?
+    `<div class="missing-warn show">⚠️ <strong>${missingFields.length} field${missingFields.length>1?'s are':' is'} incomplete:</strong> ${missingFields.join(' · ')} — Complete all fields for the most accurate feedback.</div>` : '';
+
+  const depSection = depFeedback.length > 0
+    ? `<div class="fb-section">
+        <div class="fbs-title">Dependency check — four critical sequencing dependencies</div>
+        ${missingHtml}
+        <div class="dep-list">${depFeedback.map(d=>`<div class="dep-item ${d.cls}"><div class="dep-icon">${d.icon}</div><div class="dep-text">${d.text}</div></div>`).join('')}</div>
+      </div>` : '';
+
+  const card = document.getElementById('result-card');
+  card.className = 'result-card show rc-'+level;
+  card.innerHTML = `
+    <div class="rc-banner">
+      <div class="rbc-icon">${icon}</div>
+      <div><div class="rbc-tag">${overline}</div><div class="rbc-verdict">${verdict}</div></div>
+    </div>
+    <div class="rc-scorestrip">
+      <div class="rss-cell">
+        <div class="rss-lbl">Stage placement</div>
+        <div class="rss-val" style="color:${stageScore===8?'var(--strong-c)':stageScore>=5?'var(--dev-c)':'var(--weak-c)'}">${stageScore}<span style="font-size:13px;font-weight:400;color:var(--ink-4)">/8</span></div>
+        <div class="rss-note">tactics correctly staged</div>
+      </div>
+      <div class="rss-cell">
+        <div class="rss-lbl">Dependencies</div>
+        <div class="rss-val" style="color:${depScore===4?'var(--strong-c)':depScore>=2?'var(--dev-c)':'var(--weak-c)'}">${depScore}<span style="font-size:13px;font-weight:400;color:var(--ink-4)">/4</span></div>
+        <div class="rss-note">critical links identified</div>
+      </div>
+      <div class="rss-cell">
+        <div class="rss-lbl">Overall score</div>
+        <div class="rss-val" style="color:${level==='strong'?'var(--strong-c)':level==='dev'?'var(--dev-c)':'var(--weak-c)'}">${totalScore}<span style="font-size:13px;font-weight:400;color:var(--ink-4)">/${maxScore}</span></div>
+        <div class="rss-note">${levelLabel} execution flow</div>
+      </div>
+    </div>
+    <div class="fb-section">
+      <div class="fbs-title">Stage placement — where each tactic belongs in the campaign journey</div>
+      <table class="placement-table" aria-label="Stage placement results">
+        <tbody>${stageRows.join('')}</tbody>
+      </table>
+    </div>
+    ${depSection}
+    <div class="fb-section" style="border-bottom:none">
+      <div class="plan-summary">
+        <div class="pls-title">Why execution sequencing matters</div>
+        <div class="pls-body">A tactical marketing plan only works if the activities are <strong>connected and sequenced correctly</strong>. A paid search campaign that drives traffic to a page that doesn't yet exist wastes budget. A trial offer email sent before users have signed up reaches no one. A feedback survey launched before customers have used the product generates no useful data. <strong>Every activity in an execution plan must have a clear stage, a named owner, a dependency where needed, and a measurable outcome</strong> — not because of process, but because those decisions determine whether the campaign actually achieves its objective.</div>
+      </div>
+    </div>
+    <div class="rc-actions">
+      <button class="btn-try-again" id="btn-try-again">Adjust and try again</button>
+      <button class="btn-start-over" id="btn-start-over">Start over</button>
+    </div>`;
+
+  document.getElementById('btn-try-again').addEventListener('click', () => {
+    card.className='result-card';card.innerHTML='';
+    document.getElementById('cards-grid').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  document.getElementById('btn-start-over').addEventListener('click', resetAll);
+
+  // Show completion banner if perfect
+  const cb = document.getElementById('completion-banner');
+  cb.className = 'completion-banner'+(totalScore>=maxScore?' show':'');
+
+  card.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ─────────────────────────────────────────
+// RESET
+// ─────────────────────────────────────────
+function resetAll() {
+  TACTICS.forEach(t => {
+    const card = document.getElementById('tc-'+t.id);
+    ['tc-aw','tc-co','tc-cv','tc-re'].forEach(c=>card.classList.remove(c));
+    const stageEl = document.getElementById('stg-'+t.id);
+    stageEl.value='';stageEl.classList.remove('has-val');
+    document.getElementById('own-'+t.id).value='';
+    document.getElementById('dep-'+t.id).value='none';
+    document.getElementById('mes-'+t.id).value='';
+    const pill=document.getElementById('tsp-'+t.id);
+    pill.textContent='No stage';pill.className='tc-stage-pill';
+  });
+  document.getElementById('result-card').className='result-card';
+  document.getElementById('result-card').innerHTML='';
+  document.getElementById('completion-banner').className='completion-banner';
+  updateStageFlow();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
